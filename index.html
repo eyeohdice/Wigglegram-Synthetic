@@ -415,6 +415,88 @@
     }
     .previews.visible { grid-template-columns: 1fr; }
   }
+
+  /* ─── SHARP SPLASH (first-run download + how-to) ──────────── */
+  .upload-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+  #savePlyLink { margin: -0.15rem 0 0 0.2rem; }
+
+  .sharp-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    display: none; padding: 1.5rem; overflow: auto;
+    background: rgba(18, 18, 18, 0.74);
+  }
+  .sharp-overlay.open { display: flex; }
+  .sharp-card {
+    margin: auto;
+    width: min(780px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+  .sharp-top {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+    padding: 1.1rem 1.4rem 0.95rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .sharp-title {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: 1.55rem; letter-spacing: -0.01em; line-height: 1;
+  }
+  .sharp-sub { font-size: 0.68rem; line-height: 1.55; color: var(--ink-dim); text-align: right; }
+  .sharp-progress {
+    padding: 1.1rem 1.4rem 1rem;
+    background: var(--panel-recessed);
+    border-bottom: 1px solid var(--line);
+  }
+  .sharp-stage { font-family: var(--font-display); font-weight: 500; font-size: 1.05rem; margin-bottom: 0.65rem; }
+  .sharp-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .sharp-bar > i { display: block; height: 100%; width: 0; background: var(--charcoal); transition: width 0.15s linear; }
+  .sharp-bar.indeterminate > i { width: 32%; transition: none; animation: sharp-slide 1.4s ease-in-out infinite; }
+  @keyframes sharp-slide { from { transform: translateX(-110%); } to { transform: translateX(320%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sharp-bar.indeterminate > i { animation: none; width: 100%; opacity: 0.45; }
+  }
+  .sharp-meta { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.55rem; min-height: 1.2em; font-size: 0.68rem; color: var(--ink-dim); }
+  .sharp-body { display: grid; grid-template-columns: 1fr 1fr; }
+  .sharp-col { padding: 1.1rem 1.4rem 1.2rem; }
+  .sharp-col + .sharp-col { border-left: 1px solid var(--line); }
+  .sharp-col h3 { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; margin-bottom: 0.65rem; }
+  .sharp-col ul, .sharp-col ol { font-size: 0.72rem; line-height: 1.65; }
+  .sharp-col ol { margin-left: 1.15rem; }
+  .sharp-col li { margin-bottom: 0.5rem; }
+  .sharp-col ul { list-style: none; }
+  .sharp-col ul li { padding-left: 1.5rem; position: relative; }
+  .sharp-col ul li::before { position: absolute; left: 0; top: 0; font-weight: 700; width: 1.2rem; text-align: center; }
+  .sharp-col ul li[data-state="ok"]::before   { content: "✓"; }
+  .sharp-col ul li[data-state="bad"]::before  { content: "✕"; }
+  .sharp-col ul li[data-state="warn"]::before { content: "!"; }
+  .sharp-col ul li[data-state="info"]::before { content: "–"; color: var(--ink-dim); }
+  .sharp-col ul li[data-state="bad"] { font-weight: 600; }
+  .sharp-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.7rem 1.4rem; background: var(--panel-recessed); border-top: 1px solid var(--line);
+    font-size: 0.64rem; color: var(--ink-dim);
+  }
+  .sharp-foot .btns { display: flex; gap: 0.5rem; flex-shrink: 0; }
+  .sharp-btn {
+    background: transparent; border: 1.5px solid var(--ink); color: var(--ink);
+    padding: 0.32rem 0.9rem; border-radius: 999px; cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .sharp-btn:hover { background: var(--ink); color: var(--bg); }
+  .sharp-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 700px) {
+    .sharp-body { grid-template-columns: 1fr; }
+    .sharp-col + .sharp-col { border-left: none; border-top: 1px solid var(--line); }
+    .sharp-top { flex-direction: column; align-items: flex-start; }
+    .sharp-foot { flex-direction: column; align-items: flex-start; }
+    .sharp-sub { text-align: left; }
+  }
+
+  .sharp-diag { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.62rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--ink); user-select: text; }
+  .sharp-diag[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -470,7 +552,8 @@
     <div class="note">
       depth is estimated automatically in your browser (Depth Anything V2, ~25MB one-time model download).
       bright pixels = near (unless inverted). you can also supply your own grayscale depth map or a .ply splat
-      via the Depth Source button.
+      via the Depth Source button. for real 3D parallax, <b>Generate 3D Splat (SHARP)</b> builds a splat from your
+      photo right in the browser (needs Chrome/Edge with WebGPU; one-time model download).
     </div>
 
     <details id="mlsharpHelp" style="display:none; margin-top:0.5rem; border-left: 2px solid var(--border-active); padding: 0.75rem 1rem; color: var(--text-dim); font-size: 0.72rem; line-height: 1.7;">
@@ -495,8 +578,13 @@ sharp predict -i your_image.jpg -o output/</pre>
         <a href="#" id="clearDepthSourceLink" class="clear-link" style="display:none" onclick="clearDepthSource(event)">[clear]</a>
         <input type="file" id="depthSourceInput" accept="image/*,.ply">
       </label>
+      <button class="upload-btn" id="sharpBtn" disabled>
+        <span class="label-text">Generate 3D Splat (SHARP)</span>
+      </button>
+      <a href="#" id="savePlyLink" class="clear-link" style="display:none">[save .ply]</a>
+      <a href="#" id="sharpDiagLink" class="clear-link" style="display:none; margin: -0.15rem 0 0 0.2rem">[output info]</a>
       <button class="upload-btn" id="companionBtn" style="display:none" onclick="generateSplatViaCompanion()">
-        <span class="label-text">Generate Splat (ml-sharp)</span>
+        <span class="label-text">Generate Splat (local companion)</span>
       </button>
     </div>
 
@@ -504,6 +592,44 @@ sharp predict -i your_image.jpg -o output/</pre>
 
     <div style="display:flex; flex-direction:column; gap:0.5rem;">
       <button id="generateBtn" disabled onclick="generate()">GENERATE</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARP splash: shown while the model downloads / starts / runs -->
+<div class="sharp-overlay" id="sharpOverlay" role="dialog" aria-modal="true" aria-labelledby="sharpTitle">
+  <div class="sharp-card">
+    <div class="sharp-top">
+      <div class="sharp-title" id="sharpTitle">Building your 3D splat</div>
+      <div class="sharp-sub">Apple SHARP, running on your own GPU<br>nothing about your photo is uploaded</div>
+    </div>
+    <div class="sharp-progress" aria-live="polite">
+      <div class="sharp-stage" id="sharpStage">Starting…</div>
+      <div class="sharp-bar indeterminate" id="sharpBar"><i id="sharpBarFill"></i></div>
+      <div class="sharp-meta"><span id="sharpMetaL"></span><span id="sharpMetaR"></span></div>
+      <pre class="sharp-diag" id="sharpDiag" hidden></pre>
+    </div>
+    <div class="sharp-body">
+      <div class="sharp-col">
+        <h3>Before you wait</h3>
+        <ul id="sharpChecks"></ul>
+      </div>
+      <div class="sharp-col">
+        <h3>How Synth Wiggle works</h3>
+        <ol>
+          <li>Your photo is already loaded. SHARP turns it into a 3D splat, which takes a few seconds once the model is ready.</li>
+          <li>In the splat view, turn on <b>unlock rotate</b> and drag to frame the shot. Use <b>pick pivot</b> and click the subject you want the wiggle to orbit; <b>zoom</b> and the X/Y offsets fine-tune it.</li>
+          <li><b>Swing angle</b> sets how far the camera wiggles, <b>frames</b> and <b>speed</b> set the loop feel, and <b>sharpness</b> softens or crisps the splats.</li>
+          <li>Press <b>Generate</b> for a GIF or video. <b>[save .ply]</b> keeps the splat for other viewers.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="sharp-foot">
+      <span id="sharpFine">SHARP’s weights are released by Apple under a research-use licence.</span>
+      <span class="btns">
+        <button type="button" class="sharp-btn" id="sharpClearCache">clear cached model</button>
+        <button type="button" class="sharp-btn" id="sharpCancel">hide</button>
+      </span>
     </div>
   </div>
 </div>
@@ -1742,6 +1868,7 @@ sharp predict -i your_image.jpg -o output/</pre>
 
         document.getElementById('previews').classList.add('visible');
         document.getElementById('generateBtn').disabled = false;
+        { const sb = document.getElementById('sharpBtn'); if (sb && !sharpBusy) sb.disabled = false; }
 
         // Update source upload button
         const btn = document.getElementById('sourceUploadBtn');
@@ -1921,9 +2048,735 @@ sharp predict -i your_image.jpg -o output/</pre>
     } finally {
       companionBusy = false;
       btn.disabled = false;
-      btn.querySelector('.label-text').textContent = 'Generate Splat (ml-sharp)';
+      btn.querySelector('.label-text').textContent = 'Generate Splat (local companion)';
     }
   };
+
+  // ─── SHARP IN-BROWSER (ONNX Runtime Web + WebGPU) ──────────────────────────
+  // Photo → Apple SHARP (single-image 3D Gaussian splat) entirely on the user's
+  // GPU, then handed to loadSplatFile() exactly like an uploaded ml-sharp .ply.
+  // Weights come straight from Hugging Face and are kept in Cache Storage.
+  // Test switches via the page address, e.g.  ?ort=1.27.0&opt=basic&df=1&variant=fp32
+  //   ort=<x.y.z>   onnxruntime-web version     opt=disabled|basic|extended|all   graph optimisation
+  //   df=<number>   force the disparity_factor   variant=fp16|fp32                 force the model file
+  const sharpQuery = new URLSearchParams(location.search);
+  const sharpOpt = ['disabled', 'basic', 'extended', 'all'].includes(sharpQuery.get('opt')) ? sharpQuery.get('opt') : 'all';
+  const sharpOrtVer = /^\d+\.\d+\.\d+(-[\w.]+)?$/.test(sharpQuery.get('ort') || '') ? sharpQuery.get('ort') : '1.27.0';
+  const sharpDfForce = Number(sharpQuery.get('df')) > 0 ? Number(sharpQuery.get('df')) : null;
+  const sharpVariantForce = ['fp16', 'fp32'].includes(sharpQuery.get('variant')) ? sharpQuery.get('variant') : null;
+  const SHARP = {
+    ORT_VERSION: sharpOrtVer, // default matches the working demo lockfile; override with ?ort=
+    HF_BASE: 'https://huggingface.co/sentiantai/sharp-onnx-webgpu-weights/resolve/main/',
+    VARIANTS: {
+      fp16: { graph: 'sharp_web_predictor_fp16.onnx', sizeLabel: '1.2 GB', approxBytes: 1.2e9 },
+      fp32: { graph: 'sharp_web_predictor.onnx',      sizeLabel: '2.5 GB', approxBytes: 2.5e9 },
+    },
+    CACHE_NAME: 'synthwiggle-sharp-v1',
+    SIZE: 1536,        // model's fixed square input
+    FOCAL_MM_35: 30,   // ml-sharp's default when a photo has no focal-length metadata
+  };
+  let sharpSession = null;
+  let sharpSessionKey = null;
+  let sharpOrt = null;
+  let sharpBusy = false;
+  let sharpDownloading = false;
+  let sharpAbort = null;
+  let sharpPlyFile = null;
+  let sharpLastReport = '';
+  let sharpMeta = {};
+  const $s = (id) => document.getElementById(id);
+  const sharpYield = () => new Promise((r) => setTimeout(r, 0));
+
+  // ── half-float helpers (fp16 models may want / return float16 tensors) ──
+  const _hf32 = new Float32Array(1);
+  const _hi32 = new Int32Array(_hf32.buffer);
+  function toHalfBits(val) {
+    _hf32[0] = val;
+    const x = _hi32[0];
+    let bits = (x >> 16) & 0x8000;
+    let m = (x >> 12) & 0x07ff;
+    const e = (x >> 23) & 0xff;
+    if (e < 103) return bits;
+    if (e > 142) { bits |= 0x7c00; bits |= ((e === 255) ? 0 : 1) && (x & 0x007fffff); return bits; }
+    if (e < 113) { m |= 0x0800; bits |= (m >> (114 - e)) + ((m >> (113 - e)) & 1); return bits; }
+    bits |= ((e - 112) << 10) | (m >> 1);
+    bits += m & 1;
+    return bits;
+  }
+  let _halfTable = null;
+  function halfTable() {
+    if (_halfTable) return _halfTable;
+    _halfTable = new Float32Array(65536);
+    for (let h = 0; h < 65536; h++) {
+      const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x03ff;
+      _halfTable[h] = e === 0 ? s * Math.pow(2, -14) * (f / 1024)
+        : e === 31 ? (f ? NaN : s * Infinity)
+        : s * Math.pow(2, e - 15) * (1 + f / 1024);
+    }
+    return _halfTable;
+  }
+
+  // ── splash UI ──
+  function sharpOpen(open) { $s('sharpOverlay').classList.toggle('open', open); }
+  function sharpStage(text) { $s('sharpStage').textContent = text; }
+  function sharpProgress(frac, left, right) {
+    const bar = $s('sharpBar'), fill = $s('sharpBarFill');
+    if (frac == null) { bar.classList.add('indeterminate'); fill.style.width = ''; }
+    else { bar.classList.remove('indeterminate'); fill.style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%'; }
+    $s('sharpMetaL').textContent = left || '';
+    $s('sharpMetaR').textContent = right || '';
+  }
+  function sharpDiag(text) {
+    const el = $s('sharpDiag');
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+  function sharpSetCancelLabel(text) { $s('sharpCancel').textContent = text; }
+  function sharpRenderChecks(cap) {
+    const v = cap.f16 ? SHARP.VARIANTS.fp16 : SHARP.VARIANTS.fp32;
+    const items = [];
+    items.push(cap.webgpu
+      ? { state: 'ok', text: 'WebGPU found' + (cap.adapterName ? ' (' + cap.adapterName + ')' : '') + '.' }
+      : { state: 'bad', text: 'No WebGPU. This step needs Chrome or Edge on a desktop computer, kept up to date. Check chrome://gpu; on Linux you may also need chrome://flags/#enable-unsafe-webgpu.' });
+    if (cap.webgpu) {
+      items.push(cap.f16
+        ? { state: 'ok', text: 'Half-precision shaders supported, so the smaller ' + v.sizeLabel + ' model is used.' }
+        : { state: 'warn', text: 'Your GPU has no half-precision shaders, so the larger ' + v.sizeLabel + ' model is needed. It wants 8 GB+ of RAM and may fail on weaker machines.' });
+    }
+    items.push({ state: 'info', text: 'The download happens once. The model is kept in your browser cache, so later runs start in seconds.' });
+    items.push({ state: 'info', text: 'Your photo stays on your computer. Only the model file comes from Hugging Face.' });
+    items.push({ state: 'info', text: 'Keep this tab open and in front while it works, and close other heavy tabs if you can.' });
+    const ul = $s('sharpChecks');
+    ul.innerHTML = '';
+    for (const it of items) {
+      const li = document.createElement('li');
+      li.dataset.state = it.state;
+      li.textContent = it.text;
+      ul.appendChild(li);
+    }
+  }
+
+  // ── capability detection ──
+  async function sharpDetect() {
+    const out = { webgpu: false, f16: false, adapterName: '', reason: '' };
+    if (!navigator.gpu) { out.reason = 'navigator.gpu is not defined'; return out; }
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) { out.reason = 'no GPU adapter'; return out; }
+      out.webgpu = true;
+      out.f16 = adapter.features.has('shader-f16');
+      let info = adapter.info || null;
+      if (!info && adapter.requestAdapterInfo) { try { info = await adapter.requestAdapterInfo(); } catch (e) {} }
+      if (info) out.adapterName = [info.vendor, info.architecture].filter(Boolean).join(' ');
+    } catch (e) { out.reason = e.message || String(e); }
+    return out;
+  }
+
+  // ── download with progress + Cache Storage ──
+  async function sharpFetchBytes(url, label, signal, onProgress) {
+    let cache = null;
+    try { if ('caches' in window) cache = await caches.open(SHARP.CACHE_NAME); } catch (e) {}
+    if (cache) {
+      const hit = await cache.match(url);
+      if (hit) {
+        onProgress({ cached: true, loaded: 0, total: 0, label });
+        return new Uint8Array(await hit.arrayBuffer());
+      }
+    }
+    const resp = await fetch(url, { signal });
+    if (!resp.ok) throw new Error('Download failed (' + resp.status + ') for ' + label);
+    const total = Number(resp.headers.get('content-length')) || 0;
+    const reader = resp.body.getReader();
+    let out = total ? new Uint8Array(total) : null;
+    const chunks = [];
+    let loaded = 0;
+    const t0 = performance.now();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (out) out.set(value, loaded); else chunks.push(value);
+      loaded += value.length;
+      onProgress({ cached: false, loaded, total, label, mbps: loaded / 1e6 / Math.max(0.001, (performance.now() - t0) / 1000) });
+    }
+    if (!out) {
+      out = new Uint8Array(loaded);
+      let o = 0;
+      for (const c of chunks) { out.set(c, o); o += c.length; }
+    } else if (loaded !== total) {
+      throw new Error('Download incomplete for ' + label + ' (' + loaded + ' of ' + total + ' bytes)');
+    }
+    if (cache) {
+      try { await cache.put(url, new Response(out, { headers: { 'Content-Type': 'application/octet-stream' } })); }
+      catch (e) { console.warn('[sharp] could not cache ' + label + ' (it will re-download next time):', e); }
+    }
+    return out;
+  }
+
+  // ── ONNX Runtime Web (loaded lazily, only when SHARP is used) ──
+  async function sharpLoadOrt() {
+    if (sharpOrt) return sharpOrt;
+    const base = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@' + SHARP.ORT_VERSION + '/dist/';
+    const ort = await import(base + 'ort.webgpu.min.mjs');
+    ort.env.wasm.wasmPaths = base;
+    ort.env.wasm.numThreads = 1; // GitHub Pages isn't cross-origin isolated
+    sharpOrt = ort;
+    return ort;
+  }
+
+  // The .onnx graph records the filename of its external-data sidecar; find it
+  // instead of guessing so a renamed upload doesn't break loading.
+  function sharpFindDataName(graphBytes) {
+    const txt = new TextDecoder('latin1').decode(graphBytes);
+    const m = txt.match(/[A-Za-z0-9_.\-]+\.onnx\.data/);
+    return m ? m[0] : null;
+  }
+
+  const fmtMB = (b) => (b / 1e6).toFixed(b >= 1e8 ? 0 : 1) + ' MB';
+  function fmtEta(sec) {
+    if (!isFinite(sec) || sec < 0) return '';
+    if (sec < 90) return Math.max(1, Math.round(sec)) + ' s left';
+    return Math.round(sec / 60) + ' min left';
+  }
+
+  async function sharpGetSession(cap, signal) {
+    const key = sharpVariantForce || (cap.f16 ? 'fp16' : 'fp32');
+    if (sharpSession && sharpSessionKey === key) return sharpSession;
+    const v = SHARP.VARIANTS[key];
+
+    sharpStage('Loading the ONNX runtime…');
+    sharpProgress(null, '', '');
+    const ort = await sharpLoadOrt();
+
+    sharpDownloading = true;
+    sharpSetCancelLabel('cancel');
+    let graph, data;
+    try {
+      graph = await sharpFetchBytes(SHARP.HF_BASE + v.graph, 'model graph', signal, () => {});
+      data = await sharpFetchBytes(SHARP.HF_BASE + v.graph + '.data', 'model weights', signal, (p) => {
+        if (p.cached) {
+          sharpStage('Loading the model from your browser cache…');
+          sharpProgress(null, 'cached from an earlier run', '');
+          return;
+        }
+        const total = p.total || v.approxBytes;
+        sharpStage('Downloading the SHARP model (' + v.sizeLabel + ', first run only)');
+        const eta = p.mbps > 0 ? fmtEta((total - p.loaded) / (p.mbps * 1e6)) : '';
+        sharpProgress(p.loaded / total, fmtMB(p.loaded) + ' of ' + fmtMB(total),
+          (p.mbps ? p.mbps.toFixed(1) + ' MB/s' : '') + (eta ? '  ·  ' + eta : ''));
+      });
+    } finally {
+      sharpDownloading = false;
+      sharpSetCancelLabel('hide');
+    }
+
+    sharpStage('Starting the model on your GPU (the first start can take a minute)…');
+    sharpProgress(null, '', '');
+    await sharpYield();
+    const dataName = sharpFindDataName(graph) || (v.graph + '.data');
+    let session;
+    try {
+      session = await ort.InferenceSession.create(graph, {
+        executionProviders: ['webgpu'],
+        externalData: [{ path: dataName, data }],
+        graphOptimizationLevel: sharpOpt,
+      });
+    } catch (e) {
+      throw new Error('Could not start the model: ' + (e && e.message ? e.message : e));
+    }
+    console.log('[sharp] session ready (' + key + ') inputs:', session.inputNames, 'outputs:', session.outputNames);
+    sharpSession = session;
+    sharpSessionKey = key;
+    const inMeta = (n) => {
+      try {
+        const md = session.inputMetadata;
+        const arr = Array.isArray(md) ? md : Object.values(md || {});
+        const m = arr.find((x) => x && x.name === n);
+        return n + (m && m.type ? '(' + m.type + ')' : '');
+      } catch (e) { return n; }
+    };
+    sharpMeta = {
+      variant: key, ort: SHARP.ORT_VERSION, opt: sharpOpt,
+      adapter: cap.adapterName || 'unknown', f16: cap.f16,
+      inputs: session.inputNames.map(inMeta).join(', '),
+      forced: [sharpVariantForce && 'variant', sharpDfForce && 'df', sharpQuery.get('ort') && 'ort', sharpQuery.get('opt') && 'opt'].filter(Boolean),
+    };
+    return session;
+  }
+
+  // ── pre-processing: photo → 1536×1536 CHW float [0,1] ──
+  function sharpPrepareImage(srcCanvas) {
+    const S = SHARP.SIZE;
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcCanvas, 0, 0, S, S);
+    const px = ctx.getImageData(0, 0, S, S).data;
+    const plane = S * S;
+    const chw = new Float32Array(3 * plane);
+    for (let i = 0; i < plane; i++) {
+      chw[i] = px[i * 4] / 255;
+      chw[plane + i] = px[i * 4 + 1] / 255;
+      chw[2 * plane + i] = px[i * 4 + 2] / 255;
+    }
+    return chw;
+  }
+
+  // ── inference ──
+  async function sharpRun(session, ort, chw, disparity) {
+    const S = SHARP.SIZE;
+    const names = session.inputNames;
+    const imgName = names.find((n) => /image/i.test(n)) || names[0];
+    const dispName = names.find((n) => /disp/i.test(n)) || names[1];
+    const metaType = (name) => {
+      try {
+        const md = session.inputMetadata;
+        const arr = Array.isArray(md) ? md : Object.values(md || {});
+        const m = arr.find((x) => x && x.name === name);
+        return m && m.isTensor ? m.type : null;
+      } catch (e) { return null; }
+    };
+    const mk = (half, f32, dims) => {
+      if (!half) return new ort.Tensor('float32', f32, dims);
+      const bits = new Uint16Array(f32.length);
+      for (let i = 0; i < f32.length; i++) bits[i] = toHalfBits(f32[i]);
+      return new ort.Tensor('float16', bits, dims);
+    };
+    const build = (half) => ({
+      [imgName]: mk(half, chw, [1, 3, S, S]),
+      [dispName]: mk(half, Float32Array.of(disparity), [1]),
+    });
+    const hintHalf = metaType(imgName) === 'float16';
+    try {
+      return await session.run(build(hintHalf));
+    } catch (e) {
+      if (!hintHalf && /float16|half|data ?type|unexpected/i.test(String(e && e.message))) {
+        console.warn('[sharp] float32 input rejected, retrying as float16:', e);
+        return await session.run(build(true));
+      }
+      throw e;
+    }
+  }
+
+  async function sharpReadTensor(t) {
+    const d = await t.getData();
+    if (t.type === 'float16') {
+      if (typeof Float16Array !== 'undefined' && d instanceof Float16Array) return Float32Array.from(d);
+      const tab = halfTable();
+      const out = new Float32Array(d.length);
+      for (let i = 0; i < d.length; i++) out[i] = tab[d[i]];
+      return out;
+    }
+    return d instanceof Float32Array ? d : Float32Array.from(d);
+  }
+
+  // [1,N,C] / [N,C] / [1,C,N] / [C,N] → channel count, point count, channel-first?
+  function sharpShape(dims) {
+    const sq = Array.from(dims).filter((x) => x !== 1);
+    if (sq.length <= 1) return { C: 1, N: sq.length ? sq[0] : 1, chanFirst: false };
+    const [p, q] = sq;
+    return p < q ? { C: p, N: q, chanFirst: true } : { C: q, N: p, chanFirst: false };
+  }
+  function sharpInterleave(data, shape) {
+    if (!shape.chanFirst) return data;
+    const { C, N } = shape;
+    const out = new Float32Array(C * N);
+    for (let c = 0; c < C; c++) for (let i = 0; i < N; i++) out[i * C + c] = data[c * N + i];
+    return out;
+  }
+
+  function sharpStats(arr, stride, offset) {
+    stride = stride || 1; offset = offset || 0;
+    let min = Infinity, max = -Infinity, sum = 0, n = 0, bad = 0;
+    for (let i = offset; i < arr.length; i += stride) {
+      const v = arr[i];
+      if (!Number.isFinite(v)) { bad++; continue; }
+      if (v < min) min = v;
+      if (v > max) max = v;
+      sum += v; n++;
+    }
+    return { min, max, mean: n ? sum / n : NaN, bad, n };
+  }
+
+  async function sharpReadOutputs(session, results) {
+    const names = session.outputNames;
+    const want = {
+      pos:  [/mean|position|xyz/i, 3],
+      scl:  [/singular|scale/i, 3],
+      quat: [/quat|rot/i, 4],
+      col:  [/colou?r|rgb/i, 3],
+      opa:  [/opac|alpha/i, 1],
+    };
+    const shapeOf = (n) => sharpShape(results[n].dims);
+    const map = {};
+    for (const k of Object.keys(want)) {
+      const n = names.find((nm) => want[k][0].test(nm) && shapeOf(nm).C === want[k][1] && !Object.values(map).includes(nm));
+      if (n) map[k] = n;
+    }
+    // fallback: assign leftovers by channel count, then (3-channel) by value statistics
+    let fallback = false;
+    const unresolved = Object.keys(want).filter((k) => !map[k]);
+    if (unresolved.length) {
+      fallback = true;
+      const free = names.filter((n) => !Object.values(map).includes(n));
+      for (const k of ['quat', 'opa']) {
+        if (map[k]) continue;
+        const c = free.filter((n) => shapeOf(n).C === want[k][1] && !Object.values(map).includes(n));
+        if (c.length === 1) map[k] = c[0];
+      }
+      const need3 = ['pos', 'scl', 'col'].filter((k) => !map[k]);
+      const cand = free.filter((n) => shapeOf(n).C === 3 && !Object.values(map).includes(n));
+      if (need3.length && need3.length === cand.length) {
+        const info = [];
+        for (const n of cand) {
+          const d = sharpInterleave(await sharpReadTensor(results[n]), shapeOf(n));
+          const st = sharpStats(d);
+          info.push({ n, st, absMean: Math.abs(st.mean) });
+        }
+        const take = (k, pickFn) => {
+          if (!need3.includes(k) || !info.length) return;
+          const best = info.reduce((a, b) => (pickFn(b) > pickFn(a) ? b : a));
+          map[k] = best.n; info.splice(info.indexOf(best), 1);
+        };
+        take('pos', (x) => x.st.max - x.st.min);          // widest spread (signed x/y, depth)
+        take('scl', (x) => -x.absMean);                   // smallest magnitude
+        take('col', (x) => x.st.mean);                    // whatever is left
+      }
+    }
+    const still = Object.keys(want).filter((k) => !map[k]);
+    if (still.length) {
+      const desc = names.map((n) => n + ' [' + results[n].dims.join('×') + ']').join(', ');
+      throw new Error('Unexpected model outputs: ' + desc);
+    }
+    const out = { map, fallback };
+    for (const k of Object.keys(want)) out[k] = sharpInterleave(await sharpReadTensor(results[map[k]]), shapeOf(map[k]));
+    out.N = out.opa.length;
+    const lens = { pos: out.pos.length / 3, scl: out.scl.length / 3, quat: out.quat.length / 4, col: out.col.length / 3, opa: out.opa.length };
+    for (const k of Object.keys(lens)) if (lens[k] !== out.N) throw new Error('Model outputs disagree on splat count: ' + JSON.stringify(lens));
+    console.log('[sharp] output mapping' + (fallback ? ' (fallback by shape/statistics)' : '') + ':', map);
+    return out;
+  }
+
+  // Work out each output's convention from the numbers themselves, so a model
+  // export that already applied (or skipped) a transform still gives a valid PLY.
+  function sharpCalibrate(o) {
+    const st = {
+      posX: sharpStats(o.pos, 3, 0), posY: sharpStats(o.pos, 3, 1), posZ: sharpStats(o.pos, 3, 2),
+      scl: sharpStats(o.scl), quat: sharpStats(o.quat), col: sharpStats(o.col), opa: sharpStats(o.opa),
+    };
+    const cal = { opaMode: 'prob', sclMode: 'linear', colMode: 'srgbenc', notes: [], stats: st };
+    if (st.opa.min < -0.01 || st.opa.max > 1.01) { cal.opaMode = 'logit'; cal.notes.push('opacity values are outside 0–1, treated as logits'); }
+    if (st.scl.min < 0) { cal.sclMode = 'log'; cal.notes.push('scale values are negative, treated as log-scales'); }
+    if (st.col.max > 1.5 && st.col.max <= 256 && st.col.min >= -0.01) { cal.colMode = 'byte'; cal.notes.push('colours look like 0–255, rescaled'); }
+    else if (st.col.min < -0.2 && st.col.max > 1.05) { cal.colMode = 'sh'; cal.notes.push('colours look like SH coefficients, written as-is'); }
+    return cal;
+  }
+
+  // ── post-processing: SHARP's NDC Gaussians → metric splat (INRIA-style PLY) ──
+  // With the identity extrinsics SHARP predicts in, ml-sharp's unprojection is a
+  // per-axis scale M = diag(W/2f, H/2f, 1) applied to positions and covariances.
+  // Covariances are re-decomposed (eigen) into new scales + rotation.
+  const SH_C0 = 0.28209479177387814;
+  const srgbEnc = (c) => {
+    c = c < 0 ? 0 : c > 1 ? 1 : c;
+    return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  };
+
+  async function sharpBuildVertices(out, W, H, fpx, cal, onProgress) {
+    const N = out.opa.length;
+    const sx = W / (2 * fpx), sy = H / (2 * fpx);
+    const vtx = new Float32Array(N * 14);
+    const a = new Float64Array(9), v = new Float64Array(9);
+    const PAIRS = [[0, 1], [0, 2], [1, 2]];
+    const { pos, scl, quat, col, opa } = out;
+    cal = cal || { opaMode: 'prob', sclMode: 'linear', colMode: 'srgbenc' };
+    let bad = 0;
+
+    for (let i = 0; i < N; i++) {
+      if ((i & 0xffff) === 0 && i > 0) { if (onProgress) onProgress(i / N); await sharpYield(); }
+
+      let s0 = scl[3 * i], s1 = scl[3 * i + 1], s2 = scl[3 * i + 2];
+      if (cal.sclMode === 'log') { s0 = Math.exp(s0); s1 = Math.exp(s1); s2 = Math.exp(s2); }
+      let qw = quat[4 * i], qx = quat[4 * i + 1], qy = quat[4 * i + 2], qz = quat[4 * i + 3];
+      const px = pos[3 * i], py = pos[3 * i + 1], pz = pos[3 * i + 2];
+      const c0 = col[3 * i], c1 = col[3 * i + 1], c2 = col[3 * i + 2];
+      const op0 = opa[i];
+
+      // non-finite anywhere → write an invisible placeholder instead of poisoning the file
+      if (!Number.isFinite(px + py + pz + s0 + s1 + s2 + qw + qx + qy + qz + c0 + c1 + c2 + op0)) {
+        bad++;
+        const o = i * 14;
+        vtx[o + 6] = -30; vtx[o + 7] = vtx[o + 8] = vtx[o + 9] = -13.8; vtx[o + 10] = 1;
+        continue;
+      }
+      s0 = Math.max(s0, 1e-8); s1 = Math.max(s1, 1e-8); s2 = Math.max(s2, 1e-8);
+
+      // quaternion (w,x,y,z) → rotation matrix R
+      const qn = Math.hypot(qw, qx, qy, qz) || 1;
+      qw /= qn; qx /= qn; qy /= qn; qz /= qn;
+      const R00 = 1 - 2 * (qy * qy + qz * qz), R01 = 2 * (qx * qy - qw * qz), R02 = 2 * (qx * qz + qw * qy);
+      const R10 = 2 * (qx * qy + qw * qz), R11 = 1 - 2 * (qx * qx + qz * qz), R12 = 2 * (qy * qz - qw * qx);
+      const R20 = 2 * (qx * qz - qw * qy), R21 = 2 * (qy * qz + qw * qx), R22 = 1 - 2 * (qx * qx + qy * qy);
+
+      // C = R diag(s²) Rᵀ, then Σ' = M C Mᵀ
+      const t0 = s0 * s0, t1 = s1 * s1, t2 = s2 * s2;
+      const C00 = R00 * R00 * t0 + R01 * R01 * t1 + R02 * R02 * t2;
+      const C01 = R00 * R10 * t0 + R01 * R11 * t1 + R02 * R12 * t2;
+      const C02 = R00 * R20 * t0 + R01 * R21 * t1 + R02 * R22 * t2;
+      const C11 = R10 * R10 * t0 + R11 * R11 * t1 + R12 * R12 * t2;
+      const C12 = R10 * R20 * t0 + R11 * R21 * t1 + R12 * R22 * t2;
+      const C22 = R20 * R20 * t0 + R21 * R21 * t1 + R22 * R22 * t2;
+      a[0] = sx * sx * C00; a[1] = sx * sy * C01; a[2] = sx * C02;
+      a[3] = a[1];          a[4] = sy * sy * C11; a[5] = sy * C12;
+      a[6] = a[2];          a[7] = a[5];          a[8] = C22;
+
+      // Jacobi eigen-decomposition of the symmetric 3×3
+      v[0] = 1; v[1] = 0; v[2] = 0; v[3] = 0; v[4] = 1; v[5] = 0; v[6] = 0; v[7] = 0; v[8] = 1;
+      for (let sweep = 0; sweep < 8; sweep++) {
+        const off = a[1] * a[1] + a[2] * a[2] + a[5] * a[5];
+        const dg = a[0] * a[0] + a[4] * a[4] + a[8] * a[8];
+        if (off <= 1e-20 * dg) break;
+        for (let pi = 0; pi < 3; pi++) {
+          const p = PAIRS[pi][0], q = PAIRS[pi][1];
+          const apq = a[p * 3 + q];
+          if (apq === 0) continue;
+          const theta = (a[q * 3 + q] - a[p * 3 + p]) / (2 * apq);
+          const t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
+          const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+          for (let k = 0; k < 3; k++) { const x = a[k * 3 + p], y = a[k * 3 + q]; a[k * 3 + p] = c * x - s * y; a[k * 3 + q] = s * x + c * y; }
+          for (let k = 0; k < 3; k++) { const x = a[p * 3 + k], y = a[q * 3 + k]; a[p * 3 + k] = c * x - s * y; a[q * 3 + k] = s * x + c * y; }
+          for (let k = 0; k < 3; k++) { const x = v[k * 3 + p], y = v[k * 3 + q]; v[k * 3 + p] = c * x - s * y; v[k * 3 + q] = s * x + c * y; }
+        }
+      }
+      const det = v[0] * (v[4] * v[8] - v[5] * v[7]) - v[1] * (v[3] * v[8] - v[5] * v[6]) + v[2] * (v[3] * v[7] - v[4] * v[6]);
+      if (det < 0) { v[2] = -v[2]; v[5] = -v[5]; v[8] = -v[8]; }
+
+      const m00 = v[0], m01 = v[1], m02 = v[2], m10 = v[3], m11 = v[4], m12 = v[5], m20 = v[6], m21 = v[7], m22 = v[8];
+      const tr = m00 + m11 + m22;
+      let w, x, y, z;
+      if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; w = 0.25 * s; x = (m21 - m12) / s; y = (m02 - m20) / s; z = (m10 - m01) / s; }
+      else if (m00 > m11 && m00 > m22) { const s = Math.sqrt(1 + m00 - m11 - m22) * 2; w = (m21 - m12) / s; x = 0.25 * s; y = (m01 + m10) / s; z = (m02 + m20) / s; }
+      else if (m11 > m22) { const s = Math.sqrt(1 + m11 - m00 - m22) * 2; w = (m02 - m20) / s; x = (m01 + m10) / s; y = 0.25 * s; z = (m12 + m21) / s; }
+      else { const s = Math.sqrt(1 + m22 - m00 - m11) * 2; w = (m10 - m01) / s; x = (m02 + m20) / s; y = (m12 + m21) / s; z = 0.25 * s; }
+      const rn = Math.hypot(w, x, y, z) || 1;
+
+      const o = i * 14;
+      vtx[o] = px * sx;
+      vtx[o + 1] = py * sy;
+      vtx[o + 2] = pz;
+      if (cal.colMode === 'sh') { vtx[o + 3] = c0; vtx[o + 4] = c1; vtx[o + 5] = c2; }
+      else {
+        const k = cal.colMode === 'byte' ? 1 / 255 : 1;
+        vtx[o + 3] = (srgbEnc(c0 * k) - 0.5) / SH_C0;
+        vtx[o + 4] = (srgbEnc(c1 * k) - 0.5) / SH_C0;
+        vtx[o + 5] = (srgbEnc(c2 * k) - 0.5) / SH_C0;
+      }
+      if (cal.opaMode === 'logit') vtx[o + 6] = Math.max(-30, Math.min(30, op0));
+      else { const op = Math.min(1 - 1e-6, Math.max(1e-6, op0)); vtx[o + 6] = Math.log(op / (1 - op)); }
+      vtx[o + 7] = 0.5 * Math.log(Math.max(a[0], 1e-20));
+      vtx[o + 8] = 0.5 * Math.log(Math.max(a[4], 1e-20));
+      vtx[o + 9] = 0.5 * Math.log(Math.max(a[8], 1e-20));
+      vtx[o + 10] = w / rn; vtx[o + 11] = x / rn; vtx[o + 12] = y / rn; vtx[o + 13] = z / rn;
+    }
+    return { vtx, bad };
+  }
+
+  // Human-readable output check, plus a verdict on whether the splat is likely invisible.
+  function sharpSummarize(out, cal, built) {
+    const { vtx, bad } = built;
+    const N = vtx.length / 14;
+    const f = (x) => !Number.isFinite(x) ? String(x) : (x !== 0 && (Math.abs(x) >= 1000 || Math.abs(x) < 0.001)) ? x.toExponential(2) : x.toFixed(3);
+    const rng = (s) => '[' + f(s.min) + ' … ' + f(s.max) + ']';
+    const st = cal.stats;
+    let visible = 0, lum = 0, zMin = Infinity, zMax = -Infinity, nonFinite = 0;
+    const LOGIT_VISIBLE = Math.log(0.1 / 0.9);
+    for (let i = 0; i < N; i++) {
+      const o = i * 14;
+      if (!Number.isFinite(vtx[o] + vtx[o + 1] + vtx[o + 2] + vtx[o + 3] + vtx[o + 6] + vtx[o + 7] + vtx[o + 10])) nonFinite++;
+      if (vtx[o + 6] > LOGIT_VISIBLE) {
+        visible++;
+        lum += 0.5 + SH_C0 * (vtx[o + 3] + vtx[o + 4] + vtx[o + 5]) / 3;
+        const z = vtx[o + 2];
+        if (z < zMin) zMin = z;
+        if (z > zMax) zMax = z;
+      }
+    }
+    const meanLum = visible ? lum / visible : 0;
+    const lines = [
+      'splats ' + N + '  ·  non-finite inputs replaced ' + bad + '  ·  non-finite outputs ' + nonFinite,
+      'position x ' + rng(st.posX) + '  y ' + rng(st.posY) + '  z ' + rng(st.posZ),
+      'scale ' + rng(st.scl) + ' (' + cal.sclMode + ')',
+      'opacity ' + rng(st.opa) + ' (' + cal.opaMode + ')  ·  visible ' + (100 * visible / N).toFixed(1) + '%',
+      'colour ' + rng(st.col) + ' (' + cal.colMode + ')  ·  mean brightness of visible ' + meanLum.toFixed(3),
+      'model outputs: ' + Object.entries(out.map).map(([k, n]) => k + '=' + n).join(', ') + (out.fallback ? ' (matched by shape)' : ''),
+    ];
+    if (cal.notes.length) lines.push('adjusted: ' + cal.notes.join('; '));
+    // raw model outputs before any conversion: NaN / +Inf / -Inf / zero counts per tensor
+    const cnt = (arr) => { let nan = 0, pi = 0, ni = 0, z = 0; for (let i = 0; i < arr.length; i++) { const x = arr[i]; if (x !== x) nan++; else if (x === Infinity) pi++; else if (x === -Infinity) ni++; else if (x === 0) z++; } return nan + '/' + pi + '/' + ni + '/' + z + ' of ' + arr.length; };
+    lines.push('raw NaN/+Inf/-Inf/zero:  pos ' + cnt(out.pos) + '  scale ' + cnt(out.scl) + '  quat ' + cnt(out.quat) + '  colour ' + cnt(out.col) + '  opacity ' + cnt(out.opa));
+    lines.push('first splat raw: pos ' + Array.from(out.pos.subarray(0, 3)).map(f).join(' ') + '  scale ' + Array.from(out.scl.subarray(0, 3)).map(f).join(' ') + '  quat ' + Array.from(out.quat.subarray(0, 4)).map(f).join(' ') + '  opacity ' + f(out.opa[0]));
+    if (sharpMeta.variant) {
+      lines.push('run: ' + sharpMeta.variant + ' model  ·  ORT ' + sharpMeta.ort + '  ·  optimisation ' + sharpMeta.opt + '  ·  disparity factor ' + f(sharpMeta.df) + '  ·  gpu ' + sharpMeta.adapter + (sharpMeta.f16 ? ' (shader-f16)' : ' (no shader-f16)'));
+      lines.push('model inputs: ' + sharpMeta.inputs + (sharpMeta.forced && sharpMeta.forced.length ? '   [overridden: ' + sharpMeta.forced.join(', ') + ']' : ''));
+    }
+    const reasons = [];
+    if (bad / N > 0.01) reasons.push('over 1% of splats had NaN/Infinity values');
+    if (nonFinite > 0) reasons.push('the converted splat still contains NaN/Infinity');
+    if (visible / N < 0.02) reasons.push('almost every splat is transparent');
+    else if (meanLum < 0.03) reasons.push('visible splats are almost black');
+    else if (!(zMax > 0)) reasons.push('no splat is in front of the camera');
+    if (reasons.length) lines.push('to experiment, add to the page address, e.g.  ?ort=1.27.0   ?opt=basic   ?opt=disabled   ?df=1   (combine with &)');
+    return { text: lines.join('\n'), suspicious: reasons.length > 0, reasons };
+  }
+
+  // ml-sharp-compatible PLY: vertex block + extrinsic / intrinsic / image_size
+  // elements, which parseSharpPlyMeta() reads to recover the source FOV.
+  function sharpMakePlyBlob(vtx, W, H, fpx) {
+    const N = vtx.length / 14;
+    const header = 'ply\nformat binary_little_endian 1.0\nelement vertex ' + N + '\n' +
+      'property float x\nproperty float y\nproperty float z\n' +
+      'property float f_dc_0\nproperty float f_dc_1\nproperty float f_dc_2\n' +
+      'property float opacity\n' +
+      'property float scale_0\nproperty float scale_1\nproperty float scale_2\n' +
+      'property float rot_0\nproperty float rot_1\nproperty float rot_2\nproperty float rot_3\n' +
+      'element extrinsic 16\nproperty float extrinsic\n' +
+      'element intrinsic 9\nproperty float intrinsic\n' +
+      'element image_size 2\nproperty uint image_size\n' +
+      'end_header\n';
+    const tail = new ArrayBuffer((16 + 9 + 2) * 4);
+    const dv = new DataView(tail);
+    let off = 0;
+    const ext = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    for (const e of ext) { dv.setFloat32(off, e, true); off += 4; }
+    const K = [fpx, 0, W / 2, 0, fpx, H / 2, 0, 0, 1];
+    for (const k of K) { dv.setFloat32(off, k, true); off += 4; }
+    dv.setUint32(off, W, true); off += 4;
+    dv.setUint32(off, H, true);
+    return new Blob([header, vtx, tail], { type: 'application/octet-stream' });
+  }
+
+  // ── orchestration ──
+  async function generateSplatInBrowser() {
+    if (sharpBusy) { sharpOpen(true); return; }
+    if (!srcFile || !srcImageData) { setStatus('load a source image first', 'error'); return; }
+    sharpBusy = true;
+    sharpAbort = new AbortController();
+    const btn = $s('sharpBtn');
+    btn.disabled = true;
+    sharpOpen(true);
+    sharpSetCancelLabel('hide');
+    sharpDiag('');
+    sharpStage('Checking your browser…');
+    sharpProgress(null, '', '');
+    try {
+      const cap = await sharpDetect();
+      sharpRenderChecks(cap);
+      if (!cap.webgpu) {
+        sharpStage('WebGPU isn’t available in this browser');
+        sharpProgress(0, 'The 3D splat step needs it.', 'Depth-map mode still works without it.');
+        sharpSetCancelLabel('close');
+        setStatus('WebGPU not available — depth-map mode still works', 'error');
+        console.warn('[sharp] WebGPU unavailable:', cap.reason);
+        return;
+      }
+      const session = await sharpGetSession(cap, sharpAbort.signal);
+
+      sharpStage('Reading your photo…');
+      sharpProgress(null, '', '');
+      await sharpYield();
+      const canvas = $s('srcCanvas');
+      const W = canvas.width, H = canvas.height;
+      const fpx = SHARP.FOCAL_MM_35 * Math.hypot(W, H) / Math.hypot(36, 24);
+      const chw = sharpPrepareImage(canvas);
+
+      sharpStage('Predicting the 3D scene…');
+      sharpProgress(null, 'usually a few seconds once the model is warm', '');
+      await sharpYield();
+      const t0 = performance.now();
+      const dfUsed = sharpDfForce || fpx / W;
+      sharpMeta.df = dfUsed;
+      const results = await sharpRun(session, sharpOrt, chw, dfUsed);
+      console.log('[sharp] inference ' + Math.round(performance.now() - t0) + ' ms; outputs:',
+        Object.fromEntries(Object.entries(results).map(([k, t]) => [k, t.type + ' [' + t.dims.join('×') + ']'])));
+
+      sharpStage('Converting to a splat…');
+      sharpProgress(0, '', '');
+      const outs = await sharpReadOutputs(session, results);
+      const cal = sharpCalibrate(outs);
+      const built = await sharpBuildVertices(outs, W, H, fpx, cal, (f) => sharpProgress(f, Math.round(f * 100) + '%', ''));
+      const report = sharpSummarize(outs, cal, built);
+      sharpLastReport = report.text;
+      console.log('[sharp] output check\n' + report.text);
+      const ply = sharpMakePlyBlob(built.vtx, W, H, fpx);
+
+      const base = srcFile.name.replace(/\.[^.]+$/, '');
+      sharpPlyFile = new File([ply], base + '.ply', { type: 'application/octet-stream' });
+      sharpStage('Done. Loading the splat…');
+      sharpProgress(1, '', '');
+      $s('savePlyLink').style.display = '';
+      $s('sharpDiagLink').style.display = '';
+      loadSplatFile(sharpPlyFile);
+      if (report.suspicious) {
+        sharpStage('The model output looks wrong');
+        sharpProgress(0, report.reasons.join('; ') + '.', '');
+        sharpDiag(report.text);
+        sharpSetCancelLabel('close');
+        setStatus('splat built, but the output check failed — see the splash', 'error');
+      } else {
+        setTimeout(() => sharpOpen(false), 600);
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        sharpOpen(false);
+        setStatus('model download cancelled', '');
+      } else {
+        console.error('[sharp] failed:', err);
+        sharpStage('Something went wrong');
+        sharpProgress(0, String(err && err.message ? err.message : err), '');
+        sharpSetCancelLabel('close');
+        setStatus('splat generation failed — see the splash message / console', 'error');
+      }
+    } finally {
+      sharpBusy = false;
+      sharpDownloading = false;
+      sharpAbort = null;
+      btn.disabled = !srcFile;
+    }
+  }
+
+  $s('sharpBtn').addEventListener('click', generateSplatInBrowser);
+  $s('sharpCancel').addEventListener('click', () => {
+    if (sharpDownloading && sharpAbort) sharpAbort.abort();
+    else sharpOpen(false);
+  });
+  $s('sharpClearCache').addEventListener('click', async () => {
+    try {
+      if (sharpSession && sharpSession.release) { try { await sharpSession.release(); } catch (e) {} }
+      sharpSession = null; sharpSessionKey = null;
+      const ok = 'caches' in window ? await caches.delete(SHARP.CACHE_NAME) : false;
+      $s('sharpFine').textContent = ok ? 'Cached model cleared. The next run will download it again.' : 'No cached model found.';
+    } catch (e) { $s('sharpFine').textContent = 'Could not clear the cache: ' + (e.message || e); }
+  });
+  $s('sharpDiagLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (sharpBusy) { sharpOpen(true); return; }
+    sharpStage('Output check from the last run');
+    sharpProgress(1, '', '');
+    sharpDiag(sharpLastReport || 'No run yet.');
+    sharpSetCancelLabel('close');
+    sharpOpen(true);
+  });
+  $s('savePlyLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!sharpPlyFile) return;
+    const url = URL.createObjectURL(sharpPlyFile);
+    const a = document.createElement('a');
+    a.href = url; a.download = sharpPlyFile.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  });
+
 
   // \u2500\u2500\u2500 AI DEPTH ESTIMATION (Depth Anything V2 Small via transformers.js) \u2500\u2500\u2500\u2500\u2500
   let depthEstimator = null;       // lazily created pipeline, reused across images
