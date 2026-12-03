@@ -418,7 +418,6 @@
 
   /* ─── SHARP SPLASH (first-run download + how-to) ──────────── */
   .upload-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
-  #savePlyLink { margin: -0.15rem 0 0 0.2rem; }
 
   .sharp-overlay {
     position: fixed; inset: 0; z-index: 1000;
@@ -497,6 +496,39 @@
 
   .sharp-diag { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.62rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--ink); user-select: text; }
   .sharp-diag[hidden] { display: none; }
+
+  /* ─── AUTOMATIC DEPTH MODEL PICKER ─────────────────────────── */
+  .depth-model { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.15rem 0 0.25rem; }
+  .depth-model label { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
+  .depth-model select {
+    width: 100%; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+    padding: 0.55rem 0.6rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink); cursor: pointer;
+  }
+  .depth-model select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .depth-model-info { font-size: 0.66rem; line-height: 1.6; color: var(--ink-dim); }
+  .depth-model-info .nc { color: var(--ink); font-weight: 600; margin-top: 0.15rem; }
+
+  /* ─── STEPS / MODE CARDS (right panel) ─────────────────────── */
+  .step-title { display: flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-weight: 700; font-size: 0.84rem; color: var(--ink); }
+  .step-title.step-gap { margin-top: 0.7rem; }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 1.4rem; height: 1.4rem; border-radius: 50%;
+    background: var(--charcoal); color: var(--bg); font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600;
+  }
+  .mode-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.8rem 0.85rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .mode-recommended { border: 2px solid var(--ink); background: var(--panel); }
+  .mode-recommended .upload-btn { border-color: var(--ink); font-weight: 600; }
+  .mode-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .mode-name { font-family: var(--font-display); font-weight: 700; font-size: 0.88rem; }
+  .mode-badge { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--charcoal); color: var(--bg); padding: 0.2rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+  .mode-badge-soft { background: transparent; color: var(--ink-dim); border: 1px solid var(--line-strong); }
+  .mode-desc, .mode-hint { font-size: 0.68rem; line-height: 1.6; color: var(--ink-dim); }
+  .mode-hint.warn { color: var(--ink); font-weight: 600; }
+  .mode-links { display: flex; gap: 0.9rem; margin-top: -0.5rem; }
+  .mode-links a { padding-top: 0.45rem; }
+  #savePlyLink { margin: 0; }
+  .depth-model { padding: 0; }
 </style>
 </head>
 <body>
@@ -550,10 +582,12 @@
     </div>
 
     <div class="note">
-      depth is estimated automatically in your browser (Depth Anything V2, ~25MB one-time model download).
-      bright pixels = near (unless inverted). you can also supply your own grayscale depth map or a .ply splat
-      via the Depth Source button. for real 3D parallax, <b>Generate 3D Splat (SHARP)</b> builds a splat from your
-      photo right in the browser (needs Chrome/Edge with WebGPU; one-time model download).
+      <b>recommended:</b> use <b>Generate 3D Splat (SHARP)</b> on the right. it builds a real 3D scene from your photo in
+      the browser (Chrome or Edge with WebGPU; one-time model download) for the most convincing parallax.
+      if your computer can&rsquo;t run it, <b>lite mode</b> estimates a depth map instead, in almost any browser
+      (Depth Anything V2 Small is the default, ~25MB one-time download; pick another model on the right).
+      in depth-map views, bright pixels = near (unless inverted). you can also supply your own grayscale depth map
+      or a .ply splat with the Upload Depth Source button.
     </div>
 
     <details id="mlsharpHelp" style="display:none; margin-top:0.5rem; border-left: 2px solid var(--border-active); padding: 0.75rem 1rem; color: var(--text-dim); font-size: 0.72rem; line-height: 1.7;">
@@ -569,23 +603,49 @@ sharp predict -i your_image.jpg -o output/</pre>
   <!-- RIGHT PANEL: uploads, tweakpane, generate -->
   <div class="right-panel">
     <div class="upload-section">
+      <div class="step-title"><span class="step-num">1</span><span>Source image</span></div>
       <label class="upload-btn" id="sourceUploadBtn">
         <span class="label-text">Upload Source Image</span>
         <input type="file" id="fileInput" accept="image/*">
       </label>
-      <label class="upload-btn" id="depthSourceBtn">
-        <span class="label-text">Upload Depth Source (optional)</span>
-        <a href="#" id="clearDepthSourceLink" class="clear-link" style="display:none" onclick="clearDepthSource(event)">[clear]</a>
-        <input type="file" id="depthSourceInput" accept="image/*,.ply">
-      </label>
-      <button class="upload-btn" id="sharpBtn" disabled>
-        <span class="label-text">Generate 3D Splat (SHARP)</span>
-      </button>
-      <a href="#" id="savePlyLink" class="clear-link" style="display:none">[save .ply]</a>
-      <a href="#" id="sharpDiagLink" class="clear-link" style="display:none; margin: -0.15rem 0 0 0.2rem">[output info]</a>
-      <button class="upload-btn" id="companionBtn" style="display:none" onclick="generateSplatViaCompanion()">
-        <span class="label-text">Generate Splat (local companion)</span>
-      </button>
+
+      <div class="step-title step-gap"><span class="step-num">2</span><span>Choose how to get depth</span></div>
+
+      <div class="mode-card mode-recommended">
+        <div class="mode-head"><span class="mode-name">3D splat (SHARP)</span><span class="mode-badge">Recommended</span></div>
+        <div class="mode-desc">Best quality. Builds a real 3D scene from your photo on your own GPU, for the most convincing wiggle.</div>
+        <button class="upload-btn" id="sharpBtn" disabled>
+          <span class="label-text">Generate 3D Splat (SHARP)</span>
+        </button>
+        <div class="mode-links">
+          <a href="#" id="savePlyLink" class="clear-link" style="display:none">[save .ply]</a>
+          <a href="#" id="sharpDiagLink" class="clear-link" style="display:none">[output info]</a>
+        </div>
+        <div class="mode-hint" id="sharpHint">Checking your browser…</div>
+        <button class="upload-btn" id="companionBtn" style="display:none" onclick="generateSplatViaCompanion()">
+          <span class="label-text">Generate Splat (local companion)</span>
+        </button>
+      </div>
+
+      <div class="mode-card">
+        <div class="mode-head"><span class="mode-name">Lite mode: depth map</span><span class="mode-badge mode-badge-soft">Lighter</span></div>
+        <div class="mode-desc">If your computer can&rsquo;t run SHARP in the browser, use this instead. Small download, works in almost any browser, and starts by itself when you upload a photo so you always get a quick preview.</div>
+        <div class="depth-model" id="depthModelBox">
+          <label for="depthModelSelect">depth map model</label>
+          <select id="depthModelSelect"></select>
+          <div class="depth-model-info" id="depthModelInfo"></div>
+        </div>
+      </div>
+
+      <div class="mode-card">
+        <div class="mode-head"><span class="mode-name">Or use your own file</span></div>
+        <div class="mode-desc">A grayscale depth map, or a .ply splat you made elsewhere.</div>
+        <label class="upload-btn" id="depthSourceBtn">
+          <span class="label-text">Upload Depth Source (optional)</span>
+          <a href="#" id="clearDepthSourceLink" class="clear-link" style="display:none" onclick="clearDepthSource(event)">[clear]</a>
+          <input type="file" id="depthSourceInput" accept="image/*,.ply">
+        </label>
+      </div>
     </div>
 
     <div id="tweakpane-container"></div>
@@ -625,7 +685,7 @@ sharp predict -i your_image.jpg -o output/</pre>
       </div>
     </div>
     <div class="sharp-foot">
-      <span id="sharpFine">SHARP’s weights are released by Apple under a research-use licence.</span>
+      <span id="sharpFine">SHARP’s weights are released by Apple under a research-use license.</span>
       <span class="btns">
         <button type="button" class="sharp-btn" id="sharpClearCache">clear cached model</button>
         <button type="button" class="sharp-btn" id="sharpCancel">hide</button>
@@ -2173,9 +2233,9 @@ sharp predict -i your_image.jpg -o output/</pre>
   }
 
   // ── download with progress + Cache Storage ──
-  async function sharpFetchBytes(url, label, signal, onProgress) {
+  async function sharpFetchBytes(url, label, signal, onProgress, cacheName) {
     let cache = null;
-    try { if ('caches' in window) cache = await caches.open(SHARP.CACHE_NAME); } catch (e) {}
+    try { if ('caches' in window) cache = await caches.open(cacheName || SHARP.CACHE_NAME); } catch (e) {}
     if (cache) {
       const hit = await cache.match(url);
       if (hit) {
@@ -2183,7 +2243,7 @@ sharp predict -i your_image.jpg -o output/</pre>
         return new Uint8Array(await hit.arrayBuffer());
       }
     }
-    const resp = await fetch(url, { signal });
+    const resp = await fetch(url, signal ? { signal } : undefined);
     if (!resp.ok) throw new Error('Download failed (' + resp.status + ') for ' + label);
     const total = Number(resp.headers.get('content-length')) || 0;
     const reader = resp.body.getReader();
@@ -2674,9 +2734,9 @@ sharp predict -i your_image.jpg -o output/</pre>
       sharpRenderChecks(cap);
       if (!cap.webgpu) {
         sharpStage('WebGPU isn’t available in this browser');
-        sharpProgress(0, 'The 3D splat step needs it.', 'Depth-map mode still works without it.');
+        sharpProgress(0, 'The 3D splat step needs it.', 'Lite depth-map mode still works without it.');
         sharpSetCancelLabel('close');
-        setStatus('WebGPU not available — depth-map mode still works', 'error');
+        setStatus('WebGPU not available — lite depth-map mode still works', 'error');
         console.warn('[sharp] WebGPU unavailable:', cap.reason);
         return;
       }
@@ -2778,83 +2838,322 @@ sharp predict -i your_image.jpg -o output/</pre>
   });
 
 
-  // \u2500\u2500\u2500 AI DEPTH ESTIMATION (Depth Anything V2 Small via transformers.js) \u2500\u2500\u2500\u2500\u2500
-  let depthEstimator = null;       // lazily created pipeline, reused across images
-  let depthEstimatorFailed = false; // don't retry after a hard failure
-  let depthRequestId = 0;          // stale-result guard
+  // ── "can this browser run SHARP?" hint under the recommended button ──
+  (function initSharpHint() {
+    const el = $s('sharpHint');
+    if (!el) return;
+    sharpDetect().then((cap) => {
+      el.classList.remove('warn');
+      if (!cap.webgpu) {
+        el.textContent = 'This browser can\u2019t run SHARP (it needs Chrome or Edge with WebGPU). Use lite mode below.';
+        el.classList.add('warn');
+      } else if (cap.f16) {
+        el.textContent = 'Your browser can run it. One-time download of about 1.2 GB, then it\u2019s saved for next time.';
+      } else {
+        el.textContent = 'Your GPU can run it, but needs the larger 2.5 GB model and 8 GB+ of RAM. If that fails, use lite mode below.';
+      }
+    }).catch(() => { el.textContent = ''; });
+  })();
 
-  async function getDepthEstimator() {
-    if (depthEstimator) return depthEstimator;
+  // ─── AI DEPTH ESTIMATION (selectable models) ──────────────────────────────
+  // Depth Anything V2 models run through transformers.js. The Depth Anything 3
+  // models run through onnxruntime-web (the same runtime SHARP uses) and fall
+  // back to V2 Small automatically if they can't run on this device.
+  const DEPTH_CACHE = 'synthwiggle-depth-v1';
+  const DEPTH_MODELS = {
+    'v2-small': {
+      group: 'fast', name: 'Depth Anything V2 Small', short: 'V2 Small', kind: 'tjs',
+      id: 'onnx-community/depth-anything-v2-small', size: 'about 25 MB', license: 'Apache-2.0',
+      blurb: 'Fastest, and works even without WebGPU. The default.',
+    },
+    'v3-base': {
+      group: 'quality', name: 'Depth Anything 3 Base', short: 'DA3 Base', kind: 'ort', experimental: true,
+      repo: 'Heliosoph/da3-base-onnx', files: { fp16: 'model_fp16.onnx', fp32: 'model.onnx' }, fixed: 504,
+      size: 'about 200–400 MB', license: 'Apache-2.0', needsWebGPU: true,
+      blurb: 'Newer model with better geometry than V2 Small. Needs WebGPU.',
+    },
+    'v3-mono': {
+      group: 'quality', name: 'Depth Anything 3 Mono-Large', short: 'DA3 Mono-Large', kind: 'ort', experimental: true,
+      repo: 'dathouzz/da3mono-large-onnx', files: { fp16: 'da3mono_large_fp16_v3.onnx' }, longSide: 504,
+      size: 'about 670 MB', license: 'Apache-2.0', needsWebGPU: true, needsF16: true,
+      blurb: 'Highest-quality option with a permissive license. Big download; needs WebGPU with half-precision shaders.',
+    },
+    'v2-base': {
+      group: 'nc', name: 'Depth Anything V2 Base', short: 'V2 Base', kind: 'tjs',
+      id: 'onnx-community/depth-anything-v2-base', size: 'about 200 MB', license: 'CC-BY-NC-4.0', nc: true,
+      blurb: 'More detail than V2 Small.',
+    },
+    'v2-large': {
+      group: 'nc', name: 'Depth Anything V2 Large', short: 'V2 Large', kind: 'tjs',
+      id: 'onnx-community/depth-anything-v2-large', size: 'about 670 MB', license: 'CC-BY-NC-4.0', nc: true,
+      blurb: 'Best detail of the V2 family, and the slowest.',
+    },
+  };
+  const DEPTH_GROUPS = { fast: 'Fast', quality: 'Higher quality', nc: 'Higher quality (non-commercial license)' };
+
+  let depthModelKey = 'v2-small';
+  try { const s = localStorage.getItem('sw-depth-model'); if (s && DEPTH_MODELS[s]) depthModelKey = s; } catch (e) {}
+  const depthModelFailed = {};   // key -> true after a hard failure (cleared when the user re-selects it)
+  const depthPipes = {};         // transformers.js pipelines
+  const depthOrt = {};           // ORT sessions { session, file, fp16 }
+  let depthRequestId = 0;        // stale-result guard
+
+  async function releaseDepthModels(exceptKey) {
+    for (const k of Object.keys(depthPipes)) {
+      if (k === exceptKey) continue;
+      try { if (depthPipes[k] && depthPipes[k].dispose) await depthPipes[k].dispose(); } catch (e) {}
+      delete depthPipes[k];
+    }
+    for (const k of Object.keys(depthOrt)) {
+      if (k === exceptKey) continue;
+      try { if (depthOrt[k].session && depthOrt[k].session.release) await depthOrt[k].session.release(); } catch (e) {}
+      delete depthOrt[k];
+    }
+  }
+
+  // ── transformers.js path (Depth Anything V2) ──
+  async function getTjsPipe(key, m) {
+    if (depthPipes[key]) return depthPipes[key];
+    await releaseDepthModels(key);
     const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
     const hasWebGPU = !!navigator.gpu;
-    depthEstimator = await pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', {
+    depthPipes[key] = await pipeline('depth-estimation', m.id, {
       device: hasWebGPU ? 'webgpu' : 'wasm',
       dtype: hasWebGPU ? 'fp16' : 'q8',
       progress_callback: (p) => {
         if (p.status === 'progress' && p.file && p.file.endsWith('.onnx')) {
-          setStatus('downloading depth model  ' + Math.round(p.progress) + '%', 'working');
+          setStatus('downloading ' + m.short + ' depth model  ' + Math.round(p.progress) + '%', 'working');
         }
       },
     });
-    return depthEstimator;
+    return depthPipes[key];
+  }
+
+  async function runTjsDepth(key, m, srcCanvas) {
+    const estimator = await getTjsPipe(key, m);
+    setStatus('estimating depth (' + m.short + ')...', 'working');
+    const blob = await new Promise((r) => srcCanvas.toBlob(r, 'image/png'));
+    const blobUrl = URL.createObjectURL(blob);
+    let result;
+    try { result = await estimator(blobUrl); } finally { URL.revokeObjectURL(blobUrl); }
+    // RawImage (single channel, bright = near) → RGBA ImageData
+    const d = result.depth;
+    const depthImg = new ImageData(d.width, d.height);
+    for (let i = 0; i < d.width * d.height; i++) {
+      const v = d.data[i];
+      depthImg.data[i * 4] = v; depthImg.data[i * 4 + 1] = v; depthImg.data[i * 4 + 2] = v; depthImg.data[i * 4 + 3] = 255;
+    }
+    return depthImg;
+  }
+
+  // ── onnxruntime-web path (Depth Anything 3) ──
+  async function getOrtDepthSession(key, m, forceFp32) {
+    const cap = await sharpDetect();
+    if (!cap.webgpu) throw new Error('needs WebGPU (Chrome or Edge on a desktop)');
+    if (m.needsF16 && !cap.f16) throw new Error('needs a GPU with half-precision shaders');
+    const file = (m.files.fp16 && cap.f16 && !forceFp32) ? m.files.fp16 : (m.files.fp32 || null);
+    if (!file) throw new Error('no compatible model file for this GPU');
+    if (depthOrt[key] && depthOrt[key].file === file) return depthOrt[key];
+    await releaseDepthModels(null);
+    const ort = await sharpLoadOrt();
+    const url = 'https://huggingface.co/' + m.repo + '/resolve/main/' + file;
+    const bytes = await sharpFetchBytes(url, m.name, null, (p) => {
+      if (p.cached) { setStatus('loading ' + m.short + ' from cache…', 'working'); return; }
+      const total = p.total || 0;
+      setStatus('downloading ' + m.short + ' depth model  ' + (total ? Math.round(100 * p.loaded / total) + '%' : fmtMB(p.loaded)), 'working');
+    }, DEPTH_CACHE);
+    setStatus('starting ' + m.short + ' on your GPU…', 'working');
+    const session = await ort.InferenceSession.create(bytes, { executionProviders: ['webgpu'], graphOptimizationLevel: sharpOpt });
+    depthOrt[key] = { session, file, fp16: file === m.files.fp16 };
+    console.log('[depth] ' + m.short + ' ready (' + file + ') inputs:', session.inputNames, 'outputs:', session.outputNames);
+    return depthOrt[key];
+  }
+
+  // photo → normalised CHW float tensor data (ImageNet mean/std), sized for the model
+  function depthOrtPrepare(srcCanvas, m) {
+    const sw = srcCanvas.width, sh = srcCanvas.height;
+    let W, H;
+    if (m.longSide) {
+      const s = m.longSide / Math.max(sw, sh);
+      W = Math.max(14, Math.round(sw * s / 14) * 14);
+      H = Math.max(14, Math.round(sh * s / 14) * 14);
+    } else { W = H = m.fixed || 504; }
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcCanvas, 0, 0, W, H);
+    const px = ctx.getImageData(0, 0, W, H).data;
+    const plane = W * H;
+    const chw = new Float32Array(3 * plane);
+    const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225];
+    for (let i = 0; i < plane; i++) {
+      chw[i] = (px[i * 4] / 255 - mean[0]) / std[0];
+      chw[plane + i] = (px[i * 4 + 1] / 255 - mean[1]) / std[1];
+      chw[2 * plane + i] = (px[i * 4 + 2] / 255 - mean[2]) / std[2];
+    }
+    return { chw, W, H };
+  }
+
+  function nonFiniteFraction(arr) {
+    let bad = 0;
+    for (let i = 0; i < arr.length; i++) if (!Number.isFinite(arr[i])) bad++;
+    return arr.length ? bad / arr.length : 1;
+  }
+
+  // DA3 outputs depth (far = larger). Convert to disparity (near = bright) with a
+  // robust 0.5–99.5 percentile stretch, the convention the rest of the app expects.
+  function depthToImageData(depth, W, H) {
+    const n = W * H;
+    const disp = new Float32Array(n);
+    const valid = new Uint8Array(n);
+    const step = Math.max(1, Math.floor(n / 60000));
+    const sample = [];
+    for (let i = 0; i < n; i++) {
+      const d = depth[i];
+      if (Number.isFinite(d) && d > 1e-6) {
+        disp[i] = 1 / d; valid[i] = 1;
+        if (i % step === 0) sample.push(disp[i]);
+      }
+    }
+    if (sample.length < 16) throw new Error('model returned no usable depth values');
+    sample.sort((a, b) => a - b);
+    const lo = sample[Math.floor(0.005 * (sample.length - 1))];
+    const hi = sample[Math.ceil(0.995 * (sample.length - 1))];
+    const span = hi - lo > 1e-9 ? hi - lo : 1;
+    const img = new ImageData(W, H);
+    for (let i = 0; i < n; i++) {
+      let v = valid[i] ? Math.round(255 * (disp[i] - lo) / span) : 0;
+      v = v < 0 ? 0 : v > 255 ? 255 : v;
+      img.data[i * 4] = v; img.data[i * 4 + 1] = v; img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255;
+    }
+    return img;
+  }
+
+  async function runOrtDepth(key, m, srcCanvas) {
+    let entry = await getOrtDepthSession(key, m, false);
+    const ort = sharpOrt;
+    const { chw, W, H } = depthOrtPrepare(srcCanvas, m);
+    setStatus('estimating depth (' + m.short + ')...', 'working');
+    const runIt = async (e) => {
+      const inName = e.session.inputNames.find((n) => /image|pixel/i.test(n)) || e.session.inputNames[0];
+      const out = await e.session.run({ [inName]: new ort.Tensor('float32', chw, [1, 3, H, W]) });
+      const outName = e.session.outputNames.find((n) => /^depth$/i.test(n)) || e.session.outputNames[0];
+      const t = out[outName];
+      const data = await sharpReadTensor(t);
+      const d = t.dims;
+      return { data, oh: d[d.length - 2], ow: d[d.length - 1] };
+    };
+    let r = await runIt(entry);
+    if (nonFiniteFraction(r.data) > 0.01) {
+      if (entry.fp16 && m.files.fp32) {
+        console.warn('[depth] ' + m.short + ': half-precision run gave NaN/Infinity, retrying in full precision');
+        setStatus('half-precision result invalid, retrying in full precision…', 'working');
+        entry = await getOrtDepthSession(key, m, true);
+        r = await runIt(entry);
+      }
+      if (nonFiniteFraction(r.data) > 0.01) throw new Error('model produced invalid depth values (NaN/Infinity)');
+    }
+    return depthToImageData(r.data, r.ow, r.oh);
+  }
+
+  async function runDepthModel(key, srcCanvas) {
+    const m = DEPTH_MODELS[key];
+    return m.kind === 'tjs' ? runTjsDepth(key, m, srcCanvas) : runOrtDepth(key, m, srcCanvas);
   }
 
   async function estimateAIDepth(srcCanvas) {
-    if (depthEstimatorFailed) return;
     const requestId = ++depthRequestId;
     // Remember which source we're estimating for; only apply if still current
     const forSource = activeDepthSource;
+    const stale = () => requestId !== depthRequestId || activeDepthSource !== forSource;
 
     // Prefer companion DA3 depth (much better quality than the in-browser model)
     if (companionAvailable) {
       try {
         setStatus('estimating depth (DA3)...', 'working');
         const depthImg = await companionDepth(srcCanvas);
-        if (requestId !== depthRequestId || activeDepthSource !== forSource) return;
+        if (stale()) return;
         applyEstimatedDepth(depthImg, 'depth (DA3)');
         return;
       } catch (err) {
         console.warn('companion depth failed, falling back to in-browser model:', err);
-        if (requestId !== depthRequestId || activeDepthSource !== forSource) return;
+        if (stale()) return;
       }
     }
 
-    try {
-      const estimator = await getDepthEstimator();
-      if (requestId !== depthRequestId) return;
-
-      setStatus('estimating depth (AI)...', 'working');
-      const blob = await new Promise(r => srcCanvas.toBlob(r, 'image/png'));
-      const blobUrl = URL.createObjectURL(blob);
-      let result;
+    // Chosen model first; V2 Small is the safety net for everything else.
+    const order = depthModelKey === 'v2-small' ? ['v2-small'] : [depthModelKey, 'v2-small'];
+    for (const key of order) {
+      if (depthModelFailed[key]) continue;
+      const m = DEPTH_MODELS[key];
       try {
-        result = await estimator(blobUrl);
-      } finally {
-        URL.revokeObjectURL(blobUrl);
+        const depthImg = await runDepthModel(key, srcCanvas);
+        if (stale()) return;
+        applyEstimatedDepth(depthImg, 'depth (AI \u00b7 ' + m.short + ')');
+        return;
+      } catch (err) {
+        console.error('[depth] ' + m.name + ' failed:', err);
+        depthModelFailed[key] = true;
+        if (stale()) return;
+        if (key !== 'v2-small') {
+          setStatus(m.short + ' unavailable (' + (err && err.message ? err.message : err) + ') \u2014 using V2 Small', 'working');
+        }
       }
+    }
+    if (!stale()) setStatus('AI depth unavailable \u2014 using luminance', '');
+  }
 
-      // Discard if the user changed the image or picked a custom depth/splat meanwhile
-      if (requestId !== depthRequestId || activeDepthSource !== forSource) return;
-
-      // RawImage (single channel, bright = near) \u2192 RGBA ImageData
-      const d = result.depth;
-      const depthImg = new ImageData(d.width, d.height);
-      for (let i = 0; i < d.width * d.height; i++) {
-        const v = d.data[i];
-        depthImg.data[i * 4] = v;
-        depthImg.data[i * 4 + 1] = v;
-        depthImg.data[i * 4 + 2] = v;
-        depthImg.data[i * 4 + 3] = 255;
-      }
-      applyEstimatedDepth(depthImg, 'depth (AI)');
-    } catch (err) {
-      console.error('AI depth estimation failed:', err);
-      depthEstimatorFailed = true;
-      if (requestId === depthRequestId && activeDepthSource === forSource) {
-        setStatus('AI depth unavailable \u2014 using luminance', '');
-      }
+  // ── model picker UI ──
+  function renderDepthModelInfo() {
+    const m = DEPTH_MODELS[depthModelKey];
+    const el = $s('depthModelInfo');
+    if (!el || !m) return;
+    el.textContent = '';
+    const line1 = document.createElement('div');
+    line1.textContent = m.blurb + ' Download: ' + m.size + ' (once). License: ' + m.license + '.';
+    el.appendChild(line1);
+    if (m.experimental) {
+      const e = document.createElement('div');
+      e.textContent = 'New: if it can\u2019t run on your device it falls back to V2 Small automatically.';
+      el.appendChild(e);
+    }
+    if (m.nc) {
+      const w = document.createElement('div');
+      w.className = 'nc';
+      w.textContent = 'Non-commercial license: fine for personal use, not for a paid product.';
+      el.appendChild(w);
     }
   }
+
+  (function initDepthModelPicker() {
+    const sel = $s('depthModelSelect');
+    if (!sel) return;
+    for (const g of Object.keys(DEPTH_GROUPS)) {
+      const og = document.createElement('optgroup');
+      og.label = DEPTH_GROUPS[g];
+      for (const k of Object.keys(DEPTH_MODELS)) {
+        if (DEPTH_MODELS[k].group !== g) continue;
+        const o = document.createElement('option');
+        o.value = k;
+        o.textContent = DEPTH_MODELS[k].name + (k === 'v2-small' ? ' (default)' : '');
+        og.appendChild(o);
+      }
+      sel.appendChild(og);
+    }
+    sel.value = depthModelKey;
+    renderDepthModelInfo();
+    sel.addEventListener('change', () => {
+      depthModelKey = sel.value;
+      try { localStorage.setItem('sw-depth-model', depthModelKey); } catch (e) {}
+      depthModelFailed[depthModelKey] = false;   // an explicit re-select is a retry
+      renderDepthModelInfo();
+      const label = ($s('depthPaneLabel') && $s('depthPaneLabel').textContent) || '';
+      const isAuto = /^depth \(AI/.test(label) || label === 'depth (luminance)';
+      if (srcImageData && isAuto) estimateAIDepth($s('srcCanvas'));
+    });
+  })();
 
   function applyEstimatedDepth(depthImg, label) {
     activeDepthSource = new ImageDepthSource(depthImg);
